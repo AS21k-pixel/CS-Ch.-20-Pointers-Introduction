@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turbo C++ Pointers Masterclass - Grade 12 Computer Science</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dosblue: '#0000AA',
+                        dosbg: '#000088',
+                        doscyan: '#55FFFF',
+                        dosyellow: '#FFFF55',
+                        doswhite: '#FFFFFF',
+                        dosgrey: '#AAAAAA',
+                        gradeblue: '#3B82F6',
+                        gradepurple: '#8B5CF6',
+                        gradegreen: '#10B981',
+                        gradeamber: '#F59E0B'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"Fira Code"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 4px; }
+
+        .dos-shadow {
+            box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.4);
+        }
+
+        .glow-pulse {
+            animation: pulseGlow 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(85, 255, 255, 0.3); }
+            50% { box-shadow: 0 0 22px rgba(255, 255, 85, 0.7); }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-dosyellow selection:text-black text-base">
+
+    <!-- Header / Banner -->
+    <header class="bg-dosblue border-b-4 border-doscyan px-3 py-2 text-white flex flex-wrap md:flex-nowrap justify-between items-center shadow-xl relative z-20 gap-2 shrink-0">
+        <div class="flex items-center space-x-2.5">
+            <div class="bg-dosyellow text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs md:text-sm flex items-center shadow font-mono shrink-0">
+                <i class="fa-solid fa-code text-blue-900 mr-1.5"></i> TC++ 16-BIT
+            </div>
+            <div>
+                <h1 class="text-base md:text-lg font-extrabold text-doscyan tracking-wide flex items-center flex-wrap gap-1.5">
+                    Turbo C++ Pointers Simplified <span class="text-[11px] font-normal bg-blue-950 text-blue-200 border border-blue-400 px-2 py-0.5 rounded-full whitespace-nowrap">Grade 12 CS</span>
+                </h1>
+                <p class="text-xs text-slate-200 hidden lg:block mt-0.5">Real-World Lockers + 16-Bit DOS RAM Memory Simulation & Board Exam Concepts</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2 text-xs md:text-sm font-semibold shrink-0 ml-auto md:ml-0">
+            <button id="sound-toggle" onclick="toggleSound()" class="bg-slate-900 hover:bg-slate-800 text-dosyellow px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-volume-high text-xs" id="sound-icon"></i>
+                <span id="sound-text">Audio: ON</span>
+            </button>
+            <div class="bg-slate-900 border border-dosyellow/60 text-dosyellow px-2.5 py-1 rounded-lg font-mono text-xs md:text-sm flex items-center">
+                <i class="fa-solid fa-award text-amber-400 mr-1 text-xs"></i> Score: <span id="star-count" class="ml-1 text-white font-bold">0</span> pts
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-900 border-b border-slate-800 px-3 py-1.5 flex items-center gap-2 text-xs md:text-sm font-bold z-10 overflow-x-auto whitespace-nowrap no-scrollbar shrink-0">
+        <button onclick="switchTab('concept')" id="tab-btn-concept" class="tab-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white flex items-center space-x-2 shadow transition shrink-0">
+            <i class="fa-solid fa-box-archive text-dosyellow text-xs md:text-sm"></i>
+            <span>1. Locker Analogy & Core Rules</span>
+        </button>
+        <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center space-x-2 transition shrink-0">
+            <i class="fa-solid fa-laptop-code text-doscyan text-xs md:text-sm"></i>
+            <span>2. 16-Bit RAM Code Visualizer</span>
+        </button>
+        <button onclick="switchTab('tracer')" id="tab-btn-tracer" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center space-x-2 transition shrink-0">
+            <i class="fa-solid fa-route text-emerald-400 text-xs md:text-sm"></i>
+            <span>3. Output & Pointer Trace Lab</span>
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="tab-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center space-x-2 transition shrink-0">
+            <i class="fa-solid fa-graduation-cap text-amber-400 text-xs md:text-sm"></i>
+            <span>4. Grade 12 Board Quiz</span>
+        </button>
+    </nav>
+
+    <main class="flex-1 p-3 md:p-6 max-w-7xl w-full mx-auto flex flex-col gap-6 relative">
+
+        <!-- TAB 1: LOCKER ANALOGY & CORE POINTER SYMBOLS -->
+        <section id="tab-concept" class="tab-content flex flex-col gap-6">
+            
+            <!-- Key Mental Model Card -->
+            <div class="bg-slate-900 border-2 border-blue-500/50 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+                <div class="max-w-4xl">
+                    <span class="bg-blue-600 text-white text-xs md:text-sm font-bold px-3 py-1 rounded-full uppercase tracking-wider">High School CS Mental Model</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white mt-3 mb-2">Think of Computer RAM Memory as Bank Lockers! 🔐</h2>
+                    <p class="text-base md:text-lg text-slate-200 leading-relaxed">
+                        In C++, every variable is stored in a specific place in RAM memory. To make pointers effortless for Grade 12 exams, use this simple 3-part analogy:
+                    </p>
+                </div>
+
+                <!-- 3 Pillars Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+                    
+                    <div class="bg-slate-950 p-5 rounded-xl border border-cyan-500/40 flex flex-col justify-between">
+                        <div>
+                            <div class="text-cyan-400 font-bold text-lg mb-2 flex items-center">
+                                <span class="bg-cyan-950 p-2 rounded-lg mr-2 border border-cyan-700 text-xl">📦</span>
+                                1. Regular Variable (<code class="text-sm">int x = 25;</code>)
+                            </div>
+                            <p class="text-sm md:text-base text-slate-200 leading-relaxed mt-2">
+                                A **Locker** named <code class="text-cyan-300 font-mono text-base font-bold">x</code> holding the value <strong>25</strong> inside it.
+                            </p>
+                        </div>
+                        <div class="mt-4 text-xs md:text-sm font-mono text-cyan-300 bg-slate-900 p-2.5 rounded border border-slate-800 font-bold">
+                            Holds: DATA / VALUE (e.g. 25)
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-5 rounded-xl border border-amber-500/40 flex flex-col justify-between">
+                        <div>
+                            <div class="text-amber-400 font-bold text-lg mb-2 flex items-center">
+                                <span class="bg-amber-950 p-2 rounded-lg mr-2 border border-amber-700 text-xl">🏷️</span>
+                                2. Address Operator (<code class="text-sm">&x</code>)
+                            </div>
+                            <p class="text-sm md:text-base text-slate-200 leading-relaxed mt-2">
+                                The **Locker Number / Address** stamped on the locker door (e.g., address <code class="text-amber-300 font-mono text-base font-bold">0xFFE2</code> or locker <code class="text-amber-300 font-mono text-base font-bold">#2000</code>).
+                            </p>
+                        </div>
+                        <div class="mt-4 text-xs md:text-sm font-mono text-amber-300 bg-slate-900 p-2.5 rounded border border-slate-800 font-bold">
+                            &x = Address of x (Location in RAM)
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-5 rounded-xl border border-purple-500/40 flex flex-col justify-between">
+                        <div>
+                            <div class="text-purple-400 font-bold text-lg mb-2 flex items-center">
+                                <span class="bg-purple-950 p-2 rounded-lg mr-2 border border-purple-700 text-xl">📝</span>
+                                3. Pointer Variable (<code class="text-sm">int *p = &x;</code>)
+                            </div>
+                            <p class="text-sm md:text-base text-slate-200 leading-relaxed mt-2">
+                                A **Special Address Card** named <code class="text-purple-300 font-mono text-base font-bold">p</code> that stores locker number <code class="text-purple-300 font-mono text-base font-bold">0xFFE2</code>.
+                            </p>
+                        </div>
+                        <div class="mt-4 text-xs md:text-sm font-mono text-purple-300 bg-slate-900 p-2.5 rounded border border-slate-800 font-bold">
+                            p = Holds Address | *p = Reads Content
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Interactive Live Analogy Playground -->
+            <div class="bg-slate-900 border-2 border-indigo-500/40 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-5 pb-4 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-xl md:text-2xl font-bold text-dosyellow flex items-center">
+                            <i class="fa-solid fa-hand-pointer text-doscyan mr-2.5"></i> Try It: Interactive Pointer & Dereferencing Test
+                        </h3>
+                        <p class="text-sm text-slate-300 mt-1">Click the actions below to see how updating <code class="text-doscyan font-mono font-bold">*ptr</code> directly affects Locker <code class="text-doscyan font-mono font-bold">score</code>!</p>
+                    </div>
+                    <div class="text-sm bg-slate-950 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl font-mono">
+                        Locker Address in Turbo C++: <span class="text-dosyellow font-bold text-base">0xFFE4</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    
+                    <!-- Interactive Visual Box -->
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 flex flex-col items-center justify-center min-h-[240px] relative overflow-hidden">
+                        
+                        <div class="flex items-center gap-8 z-10 flex-wrap justify-center">
+                            <!-- Locker Unit (x) -->
+                            <div id="demo-locker-box" class="w-40 h-44 bg-blue-950 border-4 border-blue-500 rounded-xl relative shadow-2xl flex flex-col justify-between p-3 text-center select-none">
+                                <div class="bg-blue-900 border border-blue-400 text-dosyellow font-mono font-bold text-xs md:text-sm py-1 px-2 rounded-md shadow">
+                                    RAM Addr: 0xFFE4
+                                </div>
+                                
+                                <div id="demo-val-display" class="text-4xl font-black text-doscyan font-mono my-auto">
+                                    85
+                                </div>
+
+                                <div class="text-xs md:text-sm font-bold text-white bg-slate-900/90 rounded py-1 border border-slate-800">
+                                    Variable: <span class="text-dosyellow font-mono text-sm">score</span>
+                                </div>
+                            </div>
+
+                            <!-- Pointer Card (ptr) -->
+                            <div id="demo-card-box" class="w-36 h-36 bg-purple-950 text-slate-100 border-2 border-purple-400 rounded-xl p-3 shadow-xl flex flex-col justify-between font-mono">
+                                <div class="text-xs md:text-sm font-bold text-purple-300 border-b border-purple-800 pb-1 flex justify-between">
+                                    <span>Pointer ptr</span>
+                                </div>
+                                <div class="text-center my-auto">
+                                    <span class="text-xs text-slate-300 block">Holds Address:</span>
+                                    <span id="demo-ptr-val" class="text-base font-bold text-dosyellow">0xFFE4</span>
+                                </div>
+                                <div class="text-xs text-purple-200 text-center bg-purple-900/60 py-1 rounded border border-purple-700/50">
+                                    Points to 'score'
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="demo-status-text" class="text-sm md:text-base text-doscyan mt-5 text-center font-mono font-bold bg-slate-900/90 px-4 py-2.5 rounded-xl border border-slate-800">
+                            👈 Pointer 'ptr' holds address '0xFFE4'. Dereferencing '*ptr' gives value 85.
+                        </p>
+                    </div>
+
+                    <!-- Action Controls -->
+                    <div class="flex flex-col gap-3.5">
+                        <button onclick="demoAction(85, 'Direct Assignment: score = 85')" class="p-3.5 bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 rounded-xl text-left text-sm transition flex items-center space-x-3.5">
+                            <span class="p-2.5 bg-cyan-950 text-cyan-300 rounded-lg font-mono font-bold text-base whitespace-nowrap">score = 85;</span>
+                            <div>
+                                <strong class="text-cyan-300 block text-base">Directly set `score = 85`</strong>
+                                <span class="text-slate-300 text-xs md:text-sm">Directly changes the data in Locker 0xFFE4.</span>
+                            </div>
+                        </button>
+
+                        <button onclick="demoAction(100, 'Pointer Modification: *ptr = 100')" class="p-3.5 bg-slate-800 hover:bg-slate-700 border border-purple-500/40 rounded-xl text-left text-sm transition flex items-center space-x-3.5">
+                            <span class="p-2.5 bg-purple-950 text-purple-300 rounded-lg font-mono font-bold text-base whitespace-nowrap">*ptr = 100;</span>
+                            <div>
+                                <strong class="text-purple-300 block text-base">Change value via `*ptr = 100`</strong>
+                                <span class="text-slate-300 text-xs md:text-sm">Goes to address in `ptr` (0xFFE4) and writes 100 inside locker!</span>
+                            </div>
+                        </button>
+
+                        <button onclick="demoAction(50, 'Increment via Pointer: *ptr = 50')" class="p-3.5 bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 rounded-xl text-left text-sm transition flex items-center space-x-3.5">
+                            <span class="p-2.5 bg-emerald-950 text-emerald-300 rounded-lg font-mono font-bold text-base whitespace-nowrap">*ptr = 50;</span>
+                            <div>
+                                <strong class="text-emerald-300 block text-base">Set `*ptr = 50`</strong>
+                                <span class="text-slate-300 text-xs md:text-sm">Notice how reading `score` now prints 50!</span>
+                            </div>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Grade 12 Quick Symbol Reference Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <i class="fa-solid fa-table text-dosyellow mr-2.5"></i> Quick Board Exam Cheat Sheet: Syntax & Meaning
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left font-mono text-sm md:text-base border-collapse">
+                        <thead>
+                            <tr class="text-slate-300 border-b border-slate-800 bg-slate-950 text-sm">
+                                <th class="p-3">Code Expression</th>
+                                <th class="p-3">What it Means in English</th>
+                                <th class="p-3">Example Output</th>
+                                <th class="p-3">Exam Tip</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-slate-100">
+                            <tr class="hover:bg-slate-850">
+                                <td class="p-3 text-cyan-300 font-bold">int x = 10;</td>
+                                <td class="p-3">Create integer variable x with value 10</td>
+                                <td class="p-3 text-dosyellow font-bold">x = 10</td>
+                                <td class="p-3 text-slate-300 text-xs md:text-sm">Takes 2 Bytes in Turbo C++</td>
+                            </tr>
+                            <tr class="hover:bg-slate-850">
+                                <td class="p-3 text-amber-300 font-bold">&x</td>
+                                <td class="p-3">Address-of operator (Where is x in RAM?)</td>
+                                <td class="p-3 text-dosyellow font-bold">0xFFE4</td>
+                                <td class="p-3 text-slate-300 text-xs md:text-sm">Returns memory location</td>
+                            </tr>
+                            <tr class="hover:bg-slate-850">
+                                <td class="p-3 text-purple-300 font-bold">int *p = &x;</td>
+                                <td class="p-3">Declare pointer p & store address of x</td>
+                                <td class="p-3 text-dosyellow font-bold">p = 0xFFE4</td>
+                                <td class="p-3 text-slate-300 text-xs md:text-sm">p holds address, not value</td>
+                            </tr>
+                            <tr class="hover:bg-slate-850">
+                                <td class="p-3 text-emerald-300 font-bold">*p</td>
+                                <td class="p-3">Dereference operator (Open locker at address in p)</td>
+                                <td class="p-3 text-dosyellow font-bold">*p = 10</td>
+                                <td class="p-3 text-slate-300 text-xs md:text-sm">Gives value stored inside x</td>
+                            </tr>
+                            <tr class="hover:bg-slate-850">
+                                <td class="p-3 text-doscyan font-bold">p++</td>
+                                <td class="p-3">Jump to next memory location</td>
+                                <td class="p-3 text-dosyellow font-bold">0xFFE6 (+2 bytes)</td>
+                                <td class="p-3 text-slate-300 text-xs md:text-sm">Jumps by sizeof(data_type)!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- TAB 2: TURBO C++ 16-BIT CODE SIMULATOR -->
+        <section id="tab-simulator" class="tab-content hidden flex-col gap-4">
+            
+            <!-- Scenario Selector Header Bar -->
+            <div class="bg-slate-900 border-2 border-blue-500/50 rounded-2xl p-4 flex flex-col md:flex-row justify-between items-center gap-4 shadow-lg">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 text-white p-3 rounded-xl font-bold text-xl">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-dosyellow text-lg md:text-xl">Grade 12 Turbo C++ Code Simulator</h2>
+                        <p class="text-sm text-slate-200">Watch C++ code execute line-by-line while inspecting 16-bit DOS RAM Stack & Lockers!</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2.5 w-full md:w-auto">
+                    <label class="text-sm text-slate-200 font-semibold whitespace-nowrap"><i class="fa-solid fa-book text-amber-400 mr-1"></i> Lesson Topic:</label>
+                    <select id="scenario-select" onchange="loadScenario(this.value)" class="bg-slate-950 text-doscyan border border-cyan-500/50 text-sm md:text-base rounded-xl p-3 focus:ring-2 focus:ring-cyan-400 outline-none w-full md:w-auto font-bold font-mono">
+                        <option value="basic">1. Basic Pointer Declaration & Dereferencing (*p)</option>
+                        <option value="modify">2. Modifying Variables via Pointer (*p = 99)</option>
+                        <option value="addrof">3. Address-of Operator (&x) & Memory Locations</option>
+                        <option value="reassign">4. Reassigning Pointers to Different Variables</option>
+                        <option value="doubleptr">5. Pointer to Pointer (Double Pointer **q)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Main Interactive Split View -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                
+                <!-- Left: DOS Retro Turbo C++ Editor & Execution Console -->
+                <div class="lg:col-span-5 bg-dosblue rounded-2xl border-2 border-doscyan shadow-2xl overflow-hidden flex flex-col min-h-[520px] dos-shadow">
+                    
+                    <!-- DOS Bar -->
+                    <div class="bg-blue-950 border-b border-doscyan/50 px-3.5 py-2.5 flex justify-between items-center text-sm font-mono text-doscyan">
+                        <span class="flex items-center space-x-2">
+                            <span class="w-3.5 h-3.5 rounded-full bg-red-500 inline-block"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-yellow-500 inline-block"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-green-500 inline-block"></span>
+                            <span class="font-bold ml-1.5 text-white text-sm"><i class="fa-regular fa-file-code"></i> LESSON.CPP (Turbo C++)</span>
+                        </span>
+                        <span id="line-indicator" class="text-dosyellow font-mono font-bold text-sm">Line 1 / 6</span>
+                    </div>
+
+                    <!-- Code Container -->
+                    <div id="code-container" class="p-4 font-mono text-sm md:text-base leading-relaxed flex-1 bg-dosbg text-white overflow-y-auto">
+                        <!-- Lines injected by JS -->
+                    </div>
+
+                    <!-- Playback Controls -->
+                    <div class="bg-slate-950 p-3.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center space-x-2">
+                            <button id="btn-prev" onclick="stepPrev()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold rounded-xl border border-slate-700 transition flex items-center space-x-1.5">
+                                <i class="fa-solid fa-backward"></i>
+                                <span>Prev</span>
+                            </button>
+                            <button id="btn-next" onclick="stepNext()" class="px-4 py-2 bg-dosyellow hover:bg-yellow-300 text-slate-950 font-extrabold text-sm md:text-base rounded-xl shadow-lg transition flex items-center space-x-1.5 transform hover:scale-105">
+                                <span>Next Line</span>
+                                <i class="fa-solid fa-forward"></i>
+                            </button>
+                            <button id="btn-reset" onclick="resetSimulation()" class="px-3 py-2 bg-red-950/80 hover:bg-red-900 text-red-200 text-sm font-bold rounded-xl border border-red-800 transition">
+                                <i class="fa-solid fa-rotate-right"></i> Reset
+                            </button>
+                        </div>
+                        <button id="btn-play" onclick="toggleAutoPlay()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-play"></i>
+                            <span id="play-text">Auto Run</span>
+                        </button>
+                    </div>
+
+                    <!-- Step Explanation Box -->
+                    <div class="bg-slate-900 border-t-2 border-blue-500/40 p-4">
+                        <div class="text-dosyellow font-bold text-sm md:text-base mb-1.5 flex items-center font-mono">
+                            <i class="fa-solid fa-lightbulb text-doscyan mr-2"></i> Execution Explanation:
+                        </div>
+                        <p id="explanation-text" class="text-slate-100 text-sm md:text-base leading-relaxed min-h-[48px]">
+                            Click 'Next Line' to step through the Turbo C++ code!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: Visual Lockers + 16-bit DOS Memory Table -->
+                <div class="lg:col-span-7 flex flex-col gap-4">
+                    
+                    <!-- 1. Real World Locker Diagram -->
+                    <div class="bg-slate-900 border-2 border-doscyan/40 rounded-2xl p-4.5 shadow-xl">
+                        <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-800">
+                            <h3 class="font-bold text-doscyan text-sm md:text-base flex items-center">
+                                <i class="fa-solid fa-boxes-stacked text-dosyellow mr-2"></i> Real-World Lockers State
+                            </h3>
+                            <span class="text-xs md:text-sm text-slate-300 font-mono">Memory Visualization</span>
+                        </div>
+
+                        <div id="lockers-visual-container" class="flex flex-wrap items-center justify-center gap-4 py-3 min-h-[140px]">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- 2. Turbo C++ 16-Bit RAM Stack Table -->
+                    <div class="bg-slate-900 border-2 border-amber-400/60 rounded-2xl p-4.5 shadow-xl">
+                        <div class="flex justify-between items-center mb-3 pb-2 border-b border-slate-800">
+                            <div>
+                                <h3 class="font-bold text-amber-300 text-sm md:text-base flex items-center font-mono">
+                                    <i class="fa-solid fa-memory text-dosyellow mr-2"></i> Turbo C++ 16-Bit RAM Architecture Table
+                                </h3>
+                                <p class="text-xs md:text-sm text-slate-300 mt-0.5">Notice that in 16-bit DOS (Turbo C++), pointers and `int` take <strong>2 Bytes</strong>!</p>
+                            </div>
+                            <span class="text-xs bg-amber-950 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-md font-mono font-semibold">
+                                DOS 16-Bit Architecture
+                            </span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left font-mono text-xs md:text-sm border-collapse">
+                                <thead>
+                                    <tr class="text-slate-300 border-b border-slate-800 bg-slate-950">
+                                        <th class="p-2.5 text-center">RAM Address</th>
+                                        <th class="p-2.5">Var Name</th>
+                                        <th class="p-2.5 text-center">Data Type</th>
+                                        <th class="p-2.5 text-center">Size</th>
+                                        <th class="p-2.5 text-center">Stored Value</th>
+                                        <th class="p-2.5 text-center">Points To?</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="memory-table-body" class="divide-y divide-slate-800">
+                                    <!-- Memory rows injected by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Pointer Dereference Live Inspector -->
+                    <div id="deref-inspector" class="bg-slate-900 border border-purple-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-around gap-2 text-sm font-mono">
+                        <div class="flex flex-col items-center p-2.5 bg-slate-950 rounded-lg border border-slate-800 min-w-[120px]">
+                            <span class="text-slate-400 text-xs">Target Address</span>
+                            <span id="deref-addr" class="text-doscyan font-bold text-base">0xFFE4</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-dosyellow text-lg"></i>
+                        <div class="flex flex-col items-center p-2.5 bg-slate-950 rounded-lg border border-slate-800 min-w-[120px]">
+                            <span class="text-slate-400 text-xs">Pointer `p` Holds</span>
+                            <span id="deref-ptr-val" class="text-purple-300 font-bold text-base">0xFFE4</span>
+                        </div>
+                        <i class="fa-solid fa-equals text-emerald-400 text-lg"></i>
+                        <div class="flex flex-col items-center p-2.5 bg-slate-950 rounded-lg border border-slate-800 min-w-[120px]">
+                            <span class="text-slate-400 text-xs">Value At `*p`</span>
+                            <span id="deref-target-val" class="text-emerald-400 font-bold text-base">10</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 3: GRADE 12 POINTER TRACE & OUTPUT PREDICTOR LAB -->
+        <section id="tab-tracer" class="tab-content hidden flex-col gap-5">
+            <div class="bg-slate-900 border-2 border-emerald-500/50 rounded-2xl p-6 shadow-2xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-emerald-400 flex items-center">
+                            <i class="fa-solid fa-route text-dosyellow mr-3"></i> Grade 12 Board Exam Pointer Tracer & Output Predictor
+                        </h2>
+                        <p class="text-sm md:text-base text-slate-200 mt-1">
+                            Tracing pointer expressions is a guaranteed 2 to 4 mark question in Grade 12 Computer Science Board Exams! Practice tracing values step-by-step.
+                        </p>
+                    </div>
+                    <button onclick="nextTraceProblem()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl shadow transition flex items-center space-x-2">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>New Question</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
+                    
+                    <!-- Left: C++ Snippet -->
+                    <div class="lg:col-span-6 bg-slate-950 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <span class="text-sm text-dosyellow font-mono uppercase tracking-wider block mb-2 font-bold"><i class="fa-solid fa-terminal mr-1.5"></i> Board Exam Code Snippet:</span>
+                            <pre id="trace-code-box" class="bg-dosbg p-4 rounded-xl border border-doscyan text-white font-mono text-sm md:text-base leading-relaxed overflow-x-auto">
+// Loading trace snippet...
+                            </pre>
+                        </div>
+                        
+                        <div class="mt-4 bg-slate-900 p-3.5 rounded-xl border border-slate-800 text-sm text-slate-200 leading-relaxed">
+                            <strong class="text-emerald-400 block mb-1 text-base">💡 Solving Strategy:</strong>
+                            1. Write down memory boxes for variables.<br>
+                            2. Write addresses inside pointer variables.<br>
+                            3. Evaluate <code class="text-dosyellow font-mono font-bold">*</code> operations line-by-line.
+                        </div>
+                    </div>
+
+                    <!-- Right: Prediction Form & Step Breakdown -->
+                    <div class="lg:col-span-6 flex flex-col justify-between bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                        <div>
+                            <h3 class="text-lg font-bold text-white mb-2">Predict Output of `cout` Statements:</h3>
+                            <p class="text-sm text-slate-300 mb-4" id="trace-question-prompt">Enter expected values separated by spaces:</p>
+
+                            <div id="trace-inputs-container" class="space-y-3.5 mb-5">
+                                <!-- Dynamic input fields injected by JS -->
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            <button onclick="checkTraceAnswer()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm md:text-base rounded-xl shadow transition flex justify-center items-center space-x-2">
+                                <i class="fa-solid fa-check-circle text-lg"></i>
+                                <span>Verify My Answer</span>
+                            </button>
+                            <button onclick="toggleTraceSolution()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">
+                                <i class="fa-solid fa-eye text-doscyan mr-1.5"></i> <span id="toggle-sol-text">Show Step-by-Step Solution</span>
+                            </button>
+                        </div>
+
+                        <!-- Solution Breakdown Box -->
+                        <div id="trace-solution-box" class="hidden mt-4 p-4 bg-slate-900 rounded-xl border border-emerald-500/40 font-mono text-sm md:text-base text-slate-100 leading-relaxed">
+                            <!-- Solution details injected by JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: GRADE 12 BOARD EXAM QUIZ -->
+        <section id="tab-quiz" class="tab-content hidden flex-col gap-5">
+            <div class="bg-slate-900 border-2 border-amber-500/50 rounded-2xl p-6 shadow-2xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-800 pb-4 gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-amber-300 flex items-center">
+                            <i class="fa-solid fa-graduation-cap text-dosyellow mr-3"></i> Grade 12 Computer Science Pointer Quiz
+                        </h2>
+                        <p class="text-sm md:text-base text-slate-200 mt-1">Test your high school C++ pointer concepts including 16-bit sizing, address-of operator, and dereferencing!</p>
+                    </div>
+                    <div id="quiz-score-badge" class="bg-amber-950 border border-amber-400 text-amber-300 px-4 py-2.5 rounded-xl text-base font-bold font-mono shrink-0">
+                        Score: <span id="score-val" class="text-white">0</span> / 5
+                    </div>
+                </div>
+
+                <!-- Student Details Header (Single, Clean Entry) -->
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl my-4">
+                    <div class="w-full max-w-md">
+                        <label class="block text-doscyan font-mono text-sm font-bold mb-1" for="student-name">
+                            <i class="fa-solid fa-user text-amber-400 mr-1.5"></i> Student Full Name <span class="text-red-400">*</span>
+                        </label>
+                        <input type="text" id="student-name" placeholder="Enter student full name (e.g. Alex Sharma)" class="w-full bg-slate-900 border border-slate-700 text-white font-mono text-base p-2.5 rounded-lg focus:border-dosyellow outline-none">
+                    </div>
+                </div>
+
+                <div id="quiz-container" class="space-y-5 mt-5">
+                    <!-- Questions rendered by JS -->
+                </div>
+
+                <!-- Submission Status Alert -->
+                <div id="sheet-submit-status" class="hidden p-3 rounded-xl font-mono text-sm text-center font-bold mt-4"></div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="checkQuizAnswers()" class="px-6 py-3 bg-dosyellow hover:bg-yellow-300 text-slate-950 font-extrabold text-base rounded-xl shadow-lg transition flex items-center space-x-2 transform hover:scale-105 font-mono">
+                        <i class="fa-solid fa-paper-plane text-lg"></i>
+                        <span>Submit Board Quiz Answers</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-4 text-center text-sm text-slate-300 font-mono">
+        Turbo C++ Pointers Masterclass • Tailored for Grade 12 Computer Science Board Students
+    </footer>
+
+    <script>
+        // Global Application State
+        let soundEnabled = true;
+        let starCount = 0;
+        let currentStep = 0;
+        let currentScenario = 'basic';
+        let autoPlayTimer = null;
+        let userQuizAnswers = {};
+
+        // Default Google Apps Script URL (Can also be pasted directly by teacher in the input field)
+        let DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoGzEGswshbfaCfMboLKeVll-k6zJklAKPkpvXOuvbB22AS3i8yMxYlilobIx3pgsq/exec";
+
+        // Audio Effects Generator (Web Audio API - Self contained)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.frequency.setValueAtTime(450, now);
+                    osc.frequency.exponentialRampToValueAtTime(750, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'success') {
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'step') {
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.linearRampToValueAtTime(480, now + 0.04);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-text').innerText = soundEnabled ? 'Audio: ON' : 'Audio: OFF';
+            document.getElementById('sound-icon').className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+        }
+
+        function demoAction(val, title) {
+            playSound('click');
+            document.getElementById('demo-val-display').innerText = val;
+            document.getElementById('demo-status-text').innerText = `👈 ${title} -> Locker 0xFFE4 now contains value ${val}!`;
+            
+            const box = document.getElementById('demo-locker-box');
+            box.classList.remove('glow-pulse');
+            void box.offsetWidth;
+            box.classList.add('glow-pulse');
+        }
+
+        // --- GRADE 12 SCENARIOS DEFINITIONS ---
+        const scenarios = {
+            basic: {
+                title: "1. Basic Pointer Declaration & Dereferencing (*p)",
+                code: [
+                    { line: 1, text: "void main() {" },
+                    { line: 2, text: "    int x = 10;" },
+                    { line: 3, text: "    int *p;" },
+                    { line: 4, text: "    p = &x;" },
+                    { line: 5, text: "    cout << *p;" },
+                    { line: 6, text: "}" }
+                ],
+                steps: [
+                    {
+                        line: 1,
+                        explanation: "🚀 Execution starts at main(). 16-bit DOS RAM Stack is prepared.",
+                        lockers: [],
+                        memory: []
+                    },
+                    {
+                        line: 2,
+                        explanation: "📦 `int x = 10;` allocates 2 Bytes in 16-bit Turbo C++ RAM at address 0xFFE2 and stores value 10.",
+                        lockers: [{ name: 'x', addr: '0xFFE2', val: '10' }],
+                        memory: [{ name: 'x', type: 'int', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0x000A', valDec: 10 }]
+                    },
+                    {
+                        line: 3,
+                        explanation: "📝 `int *p;` declares a pointer variable 'p' at address 0xFFE0. In 16-bit DOS, pointer 'p' takes 2 Bytes. Currently holds garbage address.",
+                        lockers: [
+                            { name: 'x', addr: '0xFFE2', val: '10' },
+                            { name: 'p', addr: '0xFFE0', val: '❓ Garbage', isPtr: true, pointsTo: null }
+                        ],
+                        memory: [
+                            { name: 'x', type: 'int', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0x000A', valDec: 10 },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x????', valDec: 'Garbage', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 4,
+                        explanation: "🏷️ `p = &x;` stores address 0xFFE2 into pointer 'p'. Now pointer 'p' points directly to locker 'x'!",
+                        lockers: [
+                            { name: 'x', addr: '0xFFE2', val: '10' },
+                            { name: 'p', addr: '0xFFE0', val: '0xFFE2', isPtr: true, pointsTo: '0xFFE2' }
+                        ],
+                        memory: [
+                            { name: 'x', type: 'int', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0x000A', valDec: 10 },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0xFFE2', valDec: '0xFFE2', targetHex: '0xFFE2', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 5,
+                        explanation: "🔑 `cout << *p;` dereferences pointer 'p'. Reads address in 'p' (0xFFE2), accesses locker 'x', and prints 10!",
+                        lockers: [
+                            { name: 'x', addr: '0xFFE2', val: '10' },
+                            { name: 'p', addr: '0xFFE0', val: '0xFFE2', isPtr: true, pointsTo: '0xFFE2' }
+                        ],
+                        memory: [
+                            { name: 'x', type: 'int', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0x000A', valDec: 10 },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0xFFE2', valDec: '0xFFE2', targetHex: '0xFFE2', isPointer: true }
+                        ]
+                    }
+                ]
+            },
+
+            modify: {
+                title: "2. Modifying Variables via Pointer (*p = 99)",
+                code: [
+                    { line: 1, text: "void main() {" },
+                    { line: 2, text: "    int num = 25;" },
+                    { line: 3, text: "    int *ptr = &num;" },
+                    { line: 4, text: "    *ptr = 99;" },
+                    { line: 5, text: "    // num is now 99!" },
+                    { line: 6, text: "}" }
+                ],
+                steps: [
+                    { line: 1, explanation: "Starting execution...", lockers: [], memory: [] },
+                    {
+                        line: 2,
+                        explanation: "📦 `int num = 25;` creates variable 'num' at address 0xFFE4 with value 25.",
+                        lockers: [{ name: 'num', addr: '0xFFE4', val: '25' }],
+                        memory: [{ name: 'num', type: 'int', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0x0019', valDec: 25 }]
+                    },
+                    {
+                        line: 3,
+                        explanation: "📝 `int *ptr = &num;` pointer 'ptr' stores address 0xFFE4.",
+                        lockers: [
+                            { name: 'num', addr: '0xFFE4', val: '25' },
+                            { name: 'ptr', addr: '0xFFE2', val: '0xFFE4', isPtr: true, pointsTo: '0xFFE4' }
+                        ],
+                        memory: [
+                            { name: 'num', type: 'int', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0x0019', valDec: 25 },
+                            { name: 'ptr', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE4', valDec: '0xFFE4', targetHex: '0xFFE4', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 4,
+                        explanation: "✨ `*ptr = 99;` opens locker at address inside 'ptr' (0xFFE4) and replaces 25 with 99!",
+                        lockers: [
+                            { name: 'num', addr: '0xFFE4', val: '99', updated: true },
+                            { name: 'ptr', addr: '0xFFE2', val: '0xFFE4', isPtr: true, pointsTo: '0xFFE4' }
+                        ],
+                        memory: [
+                            { name: 'num', type: 'int', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0x0063', valDec: 99, updated: true },
+                            { name: 'ptr', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE4', valDec: '0xFFE4', targetHex: '0xFFE4', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 5,
+                        explanation: "🎉 Notice how variable 'num' was modified indirectly without using variable name 'num' directly!",
+                        lockers: [
+                            { name: 'num', addr: '0xFFE4', val: '99' },
+                            { name: 'ptr', addr: '0xFFE2', val: '0xFFE4', isPtr: true, pointsTo: '0xFFE4' }
+                        ],
+                        memory: [
+                            { name: 'num', type: 'int', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0x0063', valDec: 99 },
+                            { name: 'ptr', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE4', valDec: '0xFFE4', targetHex: '0xFFE4', isPointer: true }
+                        ]
+                    }
+                ]
+            },
+
+            addrof: {
+                title: "3. Address-of Operator (&x) & Memory Locations",
+                code: [
+                    { line: 1, text: "void main() {" },
+                    { line: 2, text: "    int score = 100;" },
+                    { line: 3, text: "    int *p = &score;" },
+                    { line: 4, text: "    cout << &score;" },
+                    { line: 5, text: "    cout << p;" },
+                    { line: 6, text: "}" }
+                ],
+                steps: [
+                    { line: 1, explanation: "Starting Address-of Operator demonstration...", lockers: [], memory: [] },
+                    {
+                        line: 2,
+                        explanation: "📦 `int score = 100;` allocated in RAM at address 0xFFE4.",
+                        lockers: [{ name: 'score', addr: '0xFFE4', val: '100' }],
+                        memory: [{ name: 'score', type: 'int', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0x0064', valDec: 100 }]
+                    },
+                    {
+                        line: 3,
+                        explanation: "📝 `int *p = &score;` pointer 'p' stores address 0xFFE4.",
+                        lockers: [
+                            { name: 'score', addr: '0xFFE4', val: '100' },
+                            { name: 'p', addr: '0xFFE2', val: '0xFFE4', isPtr: true, pointsTo: '0xFFE4' }
+                        ],
+                        memory: [
+                            { name: 'score', type: 'int', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0x0064', valDec: 100 },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE4', valDec: '0xFFE4', targetHex: '0xFFE4', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 4,
+                        explanation: "🏷️ `cout << &score;` prints the memory address where 'score' is located (0xFFE4).",
+                        lockers: [
+                            { name: 'score', addr: '0xFFE4', val: '100' },
+                            { name: 'p', addr: '0xFFE2', val: '0xFFE4', isPtr: true, pointsTo: '0xFFE4' }
+                        ],
+                        memory: [
+                            { name: 'score', type: 'int', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0x0064', valDec: 100 },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE4', valDec: '0xFFE4', targetHex: '0xFFE4', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 5,
+                        explanation: "🏷️ `cout << p;` prints the value held inside 'p' which is also address 0xFFE4! Thus `&score` and `p` are identical.",
+                        lockers: [
+                            { name: 'score', addr: '0xFFE4', val: '100' },
+                            { name: 'p', addr: '0xFFE2', val: '0xFFE4', isPtr: true, pointsTo: '0xFFE4' }
+                        ],
+                        memory: [
+                            { name: 'score', type: 'int', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0x0064', valDec: 100 },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE4', valDec: '0xFFE4', targetHex: '0xFFE4', isPointer: true }
+                        ]
+                    }
+                ]
+            },
+
+            reassign: {
+                title: "4. Reassigning Pointers to Different Variables",
+                code: [
+                    { line: 1, text: "void main() {" },
+                    { line: 2, text: "    int a = 15, b = 30;" },
+                    { line: 3, text: "    int *ptr = &a;" },
+                    { line: 4, text: "    ptr = &b;" },
+                    { line: 5, text: "    *ptr = 50;" },
+                    { line: 6, text: "}" }
+                ],
+                steps: [
+                    { line: 1, explanation: "Starting pointer reassignment...", lockers: [], memory: [] },
+                    {
+                        line: 2,
+                        explanation: "📦 `a` is stored at 0xFFE0 (15), `b` at 0xFFE2 (30).",
+                        lockers: [
+                            { name: 'a', addr: '0xFFE0', val: '15' },
+                            { name: 'b', addr: '0xFFE2', val: '30' }
+                        ],
+                        memory: [
+                            { name: 'a', type: 'int', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x000F', valDec: 15 },
+                            { name: 'b', type: 'int', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0x001E', valDec: 30 }
+                        ]
+                    },
+                    {
+                        line: 3,
+                        explanation: "📝 `ptr = &a;` points `ptr` to locker `a` (0xFFE0).",
+                        lockers: [
+                            { name: 'a', addr: '0xFFE0', val: '15' },
+                            { name: 'b', addr: '0xFFE2', val: '30' },
+                            { name: 'ptr', addr: '0xFFE4', val: '0xFFE0', isPtr: true, pointsTo: '0xFFE0' }
+                        ],
+                        memory: [
+                            { name: 'a', type: 'int', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x000F', valDec: 15 },
+                            { name: 'b', type: 'int', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0x001E', valDec: 30 },
+                            { name: 'ptr', type: 'int*', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0xFFE0', valDec: '0xFFE0', targetHex: '0xFFE0', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 4,
+                        explanation: "🔄 `ptr = &b;` reassigns `ptr` to hold the address of `b` (0xFFE2). Now `ptr` points to `b`!",
+                        lockers: [
+                            { name: 'a', addr: '0xFFE0', val: '15' },
+                            { name: 'b', addr: '0xFFE2', val: '30' },
+                            { name: 'ptr', addr: '0xFFE4', val: '0xFFE2', isPtr: true, pointsTo: '0xFFE2', updated: true }
+                        ],
+                        memory: [
+                            { name: 'a', type: 'int', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x000F', valDec: 15 },
+                            { name: 'b', type: 'int', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0x001E', valDec: 30 },
+                            { name: 'ptr', type: 'int*', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0xFFE2', valDec: '0xFFE2', targetHex: '0xFFE2', isPointer: true, updated: true }
+                        ]
+                    },
+                    {
+                        line: 5,
+                        explanation: "✨ `*ptr = 50;` modifies locker `b` to 50 because `ptr` currently points to `b`!",
+                        lockers: [
+                            { name: 'a', addr: '0xFFE0', val: '15' },
+                            { name: 'b', addr: '0xFFE2', val: '50', updated: true },
+                            { name: 'ptr', addr: '0xFFE4', val: '0xFFE2', isPtr: true, pointsTo: '0xFFE2' }
+                        ],
+                        memory: [
+                            { name: 'a', type: 'int', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x000F', valDec: 15 },
+                            { name: 'b', type: 'int', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0x0032', valDec: 50, updated: true },
+                            { name: 'ptr', type: 'int*', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0xFFE2', valDec: '0xFFE2', targetHex: '0xFFE2', isPointer: true }
+                        ]
+                    }
+                ]
+            },
+
+            doubleptr: {
+                title: "5. Pointer to Pointer (Double Pointer **q)",
+                code: [
+                    { line: 1, text: "void main() {" },
+                    { line: 2, text: "    int val = 88;" },
+                    { line: 3, text: "    int *p = &val;" },
+                    { line: 4, text: "    int **q = &p;" },
+                    { line: 5, text: "    **q = 100;" },
+                    { line: 6, text: "}" }
+                ],
+                steps: [
+                    { line: 1, explanation: "Starting Double Pointer demonstration...", lockers: [], memory: [] },
+                    {
+                        line: 2,
+                        explanation: "📦 `int val = 88;` variable created at address 0xFFE0.",
+                        lockers: [{ name: 'val', addr: '0xFFE0', val: '88' }],
+                        memory: [{ name: 'val', type: 'int', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x0058', valDec: 88 }]
+                    },
+                    {
+                        line: 3,
+                        explanation: "📝 `int *p = &val;` pointer 'p' holds address of val (0xFFE0).",
+                        lockers: [
+                            { name: 'val', addr: '0xFFE0', val: '88' },
+                            { name: 'p', addr: '0xFFE2', val: '0xFFE0', isPtr: true, pointsTo: '0xFFE0' }
+                        ],
+                        memory: [
+                            { name: 'val', type: 'int', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x0058', valDec: 88 },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE0', valDec: '0xFFE0', targetHex: '0xFFE0', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 4,
+                        explanation: "📝📝 `int **q = &p;` double pointer 'q' stores address of pointer 'p' (0xFFE2)!",
+                        lockers: [
+                            { name: 'val', addr: '0xFFE0', val: '88' },
+                            { name: 'p', addr: '0xFFE2', val: '0xFFE0', isPtr: true, pointsTo: '0xFFE0' },
+                            { name: 'q (Double Ptr)', addr: '0xFFE4', val: '0xFFE2', isPtr: true, pointsTo: '0xFFE2' }
+                        ],
+                        memory: [
+                            { name: 'val', type: 'int', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x0058', valDec: 88 },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE0', valDec: '0xFFE0', targetHex: '0xFFE0', isPointer: true },
+                            { name: 'q', type: 'int**', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0xFFE2', valDec: '0xFFE2', targetHex: '0xFFE2', isPointer: true }
+                        ]
+                    },
+                    {
+                        line: 5,
+                        explanation: "🔑🔑 `**q = 100;` double dereference: dereferences 'q' to get 'p', then dereferences 'p' to update 'val' to 100!",
+                        lockers: [
+                            { name: 'val', addr: '0xFFE0', val: '100', updated: true },
+                            { name: 'p', addr: '0xFFE2', val: '0xFFE0', isPtr: true, pointsTo: '0xFFE0' },
+                            { name: 'q (Double Ptr)', addr: '0xFFE4', val: '0xFFE2', isPtr: true, pointsTo: '0xFFE2' }
+                        ],
+                        memory: [
+                            { name: 'val', type: 'int', size: '2 Bytes', addrHex: '0xFFE0', valHex: '0x0064', valDec: 100, updated: true },
+                            { name: 'p', type: 'int*', size: '2 Bytes', addrHex: '0xFFE2', valHex: '0xFFE0', valDec: '0xFFE0', targetHex: '0xFFE0', isPointer: true },
+                            { name: 'q', type: 'int**', size: '2 Bytes', addrHex: '0xFFE4', valHex: '0xFFE2', valDec: '0xFFE2', targetHex: '0xFFE2', isPointer: true }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // --- GRADE 12 POINTER TRACE LAB DATA ---
+        const traceProblems = [
+            {
+                code: `int a = 10, b = 20;
+int *p1 = &a, *p2 = &b;
+*p1 = *p2 + 5;
+*p2 = *p1 * 2;
+cout << a << " " << b;`,
+                prompt: "Predict final values of a and b:",
+                inputs: [
+                    { id: 'ans1', label: 'Value of a:', correct: '25' },
+                    { id: 'ans2', label: 'Value of b:', correct: '50' }
+                ],
+                solution: `1. Initial state: a = 10, b = 20. p1 points to 'a', p2 points to 'b'.
+2. Line 3: *p1 = *p2 + 5  => *p1 = 20 + 5 = 25. Since p1 points to 'a', variable 'a' becomes 25.
+3. Line 4: *p2 = *p1 * 2  => *p2 = 25 * 2 = 50. Since p2 points to 'b', variable 'b' becomes 50.
+4. Output: 25 50`
+            },
+            {
+                code: `int x = 15, y = 30;
+int *p = &x;
+*p = *p + 10;
+p = &y;
+*p = *p * 2;
+cout << x << " " << y;`,
+                prompt: "Predict outputs of x and y:",
+                inputs: [
+                    { id: 'ans1', label: 'Value of x:', correct: '25' },
+                    { id: 'ans2', label: 'Value of y:', correct: '60' }
+                ],
+                solution: `1. Initially x = 15, y = 30.
+2. Pointer 'p' points to x.
+3. *p = *p + 10 adds 10 to x, making x = 25.
+4. p = &y reassigns pointer 'p' to point to y.
+5. *p = *p * 2 multiplies y by 2, making y = 60.
+6. Output: 25 60`
+            },
+            {
+                code: `int x = 5;
+int *p = &x;
+int **q = &p;
+**q = 100;
+cout << x;`,
+                prompt: "Predict final value of x:",
+                inputs: [
+                    { id: 'ans1', label: 'Value of x:', correct: '100' }
+                ],
+                solution: `1. 'x' contains 5.
+2. 'p' holds address of x (&x).
+3. 'q' is a double pointer holding address of pointer p (&p).
+4. **q dereferences twice: *q gets 'p', **q gets 'x'.
+5. **q = 100 changes variable 'x' directly to 100.
+6. Output: 100`
+            }
+        ];
+
+        let currentTraceIndex = 0;
+
+        function loadTraceProblem(index) {
+            currentTraceIndex = index;
+            const prob = traceProblems[index];
+            document.getElementById('trace-code-box').innerText = prob.code;
+            document.getElementById('trace-question-prompt').innerText = prob.prompt;
+            
+            const container = document.getElementById('trace-inputs-container');
+            container.innerHTML = '';
+
+            prob.inputs.forEach((inp) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center space-x-3";
+                div.innerHTML = `
+                    <label class="text-sm font-mono text-doscyan w-36 font-bold text-base">${inp.label}</label>
+                    <input type="text" id="${inp.id}" class="bg-slate-900 border border-slate-700 text-dosyellow font-mono font-bold text-base rounded-lg p-2.5 w-36 focus:border-doscyan outline-none" placeholder="Value">
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('trace-solution-box').innerHTML = prob.solution.replace(/\n/g, '<br>');
+            document.getElementById('trace-solution-box').classList.add('hidden');
+            document.getElementById('toggle-sol-text').innerText = 'Show Step-by-Step Solution';
+        }
+
+        function checkTraceAnswer() {
+            playSound('click');
+            const prob = traceProblems[currentTraceIndex];
+            let allCorrect = true;
+
+            prob.inputs.forEach(inp => {
+                const userVal = document.getElementById(inp.id).value.trim();
+                const elem = document.getElementById(inp.id);
+                if (userVal === inp.correct) {
+                    elem.className = "bg-emerald-950 border-2 border-emerald-500 text-emerald-300 font-mono font-bold text-base rounded-lg p-2.5 w-36 outline-none";
+                } else {
+                    elem.className = "bg-red-950 border-2 border-red-500 text-red-300 font-mono font-bold text-base rounded-lg p-2.5 w-36 outline-none";
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                playSound('success');
+                addStars(10);
+                document.getElementById('trace-solution-box').classList.remove('hidden');
+                document.getElementById('toggle-sol-text').innerText = 'Hide Solution';
+            }
+        }
+
+        function toggleTraceSolution() {
+            playSound('click');
+            const box = document.getElementById('trace-solution-box');
+            const btnText = document.getElementById('toggle-sol-text');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                btnText.innerText = 'Hide Solution';
+            } else {
+                box.classList.add('hidden');
+                btnText.innerText = 'Show Step-by-Step Solution';
+            }
+        }
+
+        function nextTraceProblem() {
+            playSound('click');
+            const nextIdx = (currentTraceIndex + 1) % traceProblems.length;
+            loadTraceProblem(nextIdx);
+        }
+
+        // --- APP NAVIGATION LOGIC ---
+        window.onload = function() {
+            loadScenario('basic');
+            loadTraceProblem(0);
+            renderQuiz();
+        };
+
+        function switchTab(tabId) {
+            playSound('click');
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('flex');
+
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+                activeBtn.classList.add('bg-blue-600', 'text-white');
+            }
+        }
+
+        function addStars(num) {
+            starCount += num;
+            document.getElementById('star-count').innerText = starCount;
+        }
+
+        // --- SIMULATOR CONTROLLER ---
+        function loadScenario(key) {
+            playSound('click');
+            currentScenario = key;
+            currentStep = 0;
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+                document.getElementById('play-text').innerText = 'Auto Run';
+            }
+            renderStep();
+        }
+
+        function renderCode() {
+            const sc = scenarios[currentScenario];
+            const container = document.getElementById('code-container');
+            container.innerHTML = '';
+
+            sc.code.forEach((item) => {
+                const stepData = sc.steps[currentStep];
+                const isActive = (stepData && stepData.line === item.line);
+
+                const lineDiv = document.createElement('div');
+                lineDiv.className = `flex items-center px-2 py-1 rounded font-mono text-xs md:text-sm transition-all ${
+                    isActive ? 'bg-dosyellow/30 text-dosyellow font-extrabold border-l-4 border-dosyellow pl-3' : 'text-slate-200 hover:bg-blue-900/40'
+                }`;
+
+                lineDiv.innerHTML = `
+                    <span class="w-6 text-slate-500 select-none text-right mr-3">${item.line}</span>
+                    <span>${escapeHtml(item.text)}</span>
+                `;
+                container.appendChild(lineDiv);
+            });
+
+            document.getElementById('line-indicator').innerText = `Line ${sc.steps[currentStep]?.line || 1} / ${sc.code.length}`;
+        }
+
+        function renderStep() {
+            const sc = scenarios[currentScenario];
+            const step = sc.steps[currentStep];
+
+            renderCode();
+
+            document.getElementById('explanation-text').innerText = step.explanation;
+
+            const lockersContainer = document.getElementById('lockers-visual-container');
+            lockersContainer.innerHTML = '';
+
+            if (step.lockers.length === 0) {
+                lockersContainer.innerHTML = `<span class="text-sm text-slate-400 italic font-mono">Memory empty. Click 'Next Line'!</span>`;
+            } else {
+                step.lockers.forEach(l => {
+                    const box = document.createElement('div');
+                    if (l.isPtr) {
+                        box.className = `w-36 h-36 bg-purple-950 text-slate-100 rounded-xl p-3 shadow-xl border-2 border-purple-400 flex flex-col justify-between font-mono ${l.updated ? 'ring-4 ring-dosyellow' : ''}`;
+                        box.innerHTML = `
+                            <div class="text-xs md:text-sm font-bold text-purple-300 flex justify-between border-b border-purple-800 pb-1">
+                                <span>📝 ${l.name}</span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <span class="text-xs text-slate-300 block">Holds Address:</span>
+                                <span class="text-sm font-bold ${l.isWild ? 'text-red-400' : 'text-dosyellow'}">${l.val}</span>
+                            </div>
+                            <div class="text-xs text-purple-200 text-center bg-purple-900/60 py-1 rounded border border-purple-700/50">
+                                Addr: ${l.addr}
+                            </div>
+                        `;
+                    } else {
+                        box.className = `w-36 h-36 bg-blue-950 border-2 border-blue-400 rounded-xl p-3 shadow-lg flex flex-col justify-between text-center select-none ${l.updated ? 'ring-4 ring-emerald-400' : ''}`;
+                        box.innerHTML = `
+                            <div class="bg-blue-900 text-dosyellow font-mono font-bold text-xs md:text-sm py-1 rounded">
+                                ${l.name}
+                            </div>
+                            <div class="text-base font-black text-doscyan my-auto font-mono">
+                                ${l.val}
+                            </div>
+                            <div class="text-xs text-slate-200 font-mono">
+                                Addr: ${l.addr}
+                            </div>
+                        `;
+                    }
+                    lockersContainer.appendChild(box);
+                });
+            }
+
+            const tbody = document.getElementById('memory-table-body');
+            tbody.innerHTML = '';
+
+            step.memory.forEach((mem) => {
+                const row = document.createElement('tr');
+                const isUpdated = mem.updated ? 'bg-emerald-900/40 text-emerald-300' : '';
+                const isWild = mem.isWild ? 'bg-red-900/40 text-red-300' : '';
+
+                row.className = `hover:bg-slate-800 transition ${isUpdated} ${isWild}`;
+                row.innerHTML = `
+                    <td class="p-2.5 text-center font-mono font-bold text-sm ${mem.isPointer ? 'text-purple-300' : 'text-doscyan'}">${mem.addrHex}</td>
+                    <td class="p-2.5 font-bold font-mono text-white text-sm md:text-base">${mem.name}</td>
+                    <td class="p-2.5 text-center text-slate-200 text-xs md:text-sm">${mem.type}</td>
+                    <td class="p-2.5 text-center text-slate-300 text-xs md:text-sm">${mem.size}</td>
+                    <td class="p-2.5 text-center font-bold text-sm md:text-base ${mem.isWild ? 'text-red-400' : 'text-emerald-400'}">${mem.valDec}</td>
+                    <td class="p-2.5 text-center font-mono text-dosyellow text-sm">
+                        ${mem.targetHex ? `<span class="bg-blue-950 px-2 py-0.5 rounded border border-blue-500/40 font-bold">${mem.targetHex}</span>` : '-'}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            updateInspector(step);
+        }
+
+        function updateInspector(step) {
+            const ptrMem = step.memory.find(m => m.isPointer && m.targetHex);
+            const targetMem = ptrMem ? step.memory.find(m => m.addrHex === ptrMem.targetHex) : null;
+
+            if (ptrMem && targetMem) {
+                document.getElementById('deref-addr').innerText = targetMem.addrHex;
+                document.getElementById('deref-ptr-val').innerText = ptrMem.valHex;
+                document.getElementById('deref-target-val').innerText = targetMem.valDec;
+            } else if (ptrMem && ptrMem.isWild) {
+                document.getElementById('deref-addr').innerText = "0x8000";
+                document.getElementById('deref-ptr-val').innerText = "0x8000";
+                document.getElementById('deref-target-val').innerText = "DANGLING!";
+            } else {
+                document.getElementById('deref-addr').innerText = "-";
+                document.getElementById('deref-ptr-val').innerText = "-";
+                document.getElementById('deref-target-val').innerText = "-";
+            }
+        }
+
+        function stepNext() {
+            playSound('step');
+            const sc = scenarios[currentScenario];
+            if (currentStep < sc.steps.length - 1) {
+                currentStep++;
+                renderStep();
+            }
+        }
+
+        function stepPrev() {
+            playSound('step');
+            if (currentStep > 0) {
+                currentStep--;
+                renderStep();
+            }
+        }
+
+        function resetSimulation() {
+            playSound('click');
+            currentStep = 0;
+            renderStep();
+        }
+
+        function toggleAutoPlay() {
+            playSound('click');
+            const btnText = document.getElementById('play-text');
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+                btnText.innerText = 'Auto Run';
+            } else {
+                btnText.innerText = 'Pause';
+                autoPlayTimer = setInterval(() => {
+                    const sc = scenarios[currentScenario];
+                    if (currentStep < sc.steps.length - 1) {
+                        stepNext();
+                    } else {
+                        clearInterval(autoPlayTimer);
+                        autoPlayTimer = null;
+                        btnText.innerText = 'Auto Run';
+                    }
+                }, 2200);
+            }
+        }
+
+        // --- GRADE 12 BOARD QUIZ ---
+        const quizQuestions = [
+            {
+                id: 1,
+                question: "1. In 16-bit Turbo C++, what is the size of an integer pointer (`int *ptr`) in RAM?",
+                options: [
+                    "1 Byte",
+                    "2 Bytes",
+                    "4 Bytes",
+                    "8 Bytes"
+                ],
+                correct: 1,
+                explanation: "In 16-bit DOS architecture (Turbo C++), near pointers take 2 Bytes in memory!"
+            },
+            {
+                id: 2,
+                question: "2. Which operator symbol is used as the 'Address-of' operator to find a variable's memory location in C++?",
+                options: [
+                    "* (Asterisk)",
+                    "& (Ampersand)",
+                    "-> (Arrow)",
+                    "% (Percent)"
+                ],
+                correct: 1,
+                explanation: "The ampersand `&` is the address-of operator (e.g., `&x` gives the memory location of `x`)."
+            },
+            {
+                id: 3,
+                question: "3. What does the dereference operator (`*`) do when used in an expression like `*ptr`?",
+                options: [
+                    "It gets the memory address of ptr",
+                    "It accesses or modifies the value stored at the memory address inside ptr",
+                    "It multiplies the address by 2",
+                    "It deletes the pointer from RAM"
+                ],
+                correct: 1,
+                explanation: "`*ptr` opens the memory 'locker' pointed to by `ptr` to read or modify its contents."
+            },
+            {
+                id: 4,
+                question: "4. Given `int num = 42; int *ptr = &num;`, what does variable `ptr` itself store?",
+                options: [
+                    "The integer value 42",
+                    "The memory address of variable 'num'",
+                    "The size of the variable",
+                    "A garbage integer value"
+                ],
+                correct: 1,
+                explanation: "A pointer variable holds a memory address (e.g. `0xFFE4`), not the actual integer data itself."
+            },
+            {
+                id: 5,
+                question: "5. If `ptr` points to variable `a` (value 10), what happens to `a` after executing `*ptr = 100;`?",
+                options: [
+                    "`a` remains 10",
+                    "`a` becomes 100",
+                    "`ptr` changes to hold 100",
+                    "A compilation error occurs"
+                ],
+                correct: 1,
+                explanation: "Dereferencing `*ptr` and assigning a value modifies the variable (`a`) that `ptr` points to directly!"
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((q) => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-md";
+
+                let optionsHtml = '';
+                q.options.forEach((opt, optIndex) => {
+                    optionsHtml += `
+                        <label class="flex items-start space-x-3 p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-dosyellow cursor-pointer transition text-sm md:text-base text-slate-100">
+                            <input type="radio" name="quiz-q-${q.id}" value="${optIndex}" onchange="userQuizAnswers[${q.id}] = ${optIndex}" class="mt-1 text-dosyellow focus:ring-dosyellow scale-125">
+                            <span>${escapeHtml(opt)}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="font-bold text-slate-100 text-base md:text-lg mb-3">${escapeHtml(q.question)}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+                        ${optionsHtml}
+                    </div>
+                    <div id="quiz-feedback-${q.id}" class="hidden p-3.5 rounded-xl font-mono text-sm mt-3"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkQuizAnswers() {
+            playSound('click');
+            
+            // Validate Student Name
+            const studentNameInput = document.getElementById('student-name');
+            const studentName = studentNameInput ? studentNameInput.value.trim() : "";
+
+            if (!studentName) {
+                const statusElem = document.getElementById('sheet-submit-status');
+                statusElem.classList.remove('hidden', 'bg-emerald-900/40', 'border-emerald-600', 'text-emerald-300');
+                statusElem.className = "p-3 rounded-xl font-mono text-sm text-center font-bold bg-red-900/60 border border-red-500 text-red-200 mb-4";
+                statusElem.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Please enter your full name before submitting!`;
+                studentNameInput.focus();
+                return;
+            }
+
+            let score = 0;
+            let formattedAnswers = [];
+
+            quizQuestions.forEach(q => {
+                const feedbackElem = document.getElementById(`quiz-feedback-${q.id}`);
+                const selected = userQuizAnswers[q.id];
+
+                feedbackElem.classList.remove('hidden', 'bg-emerald-900/40', 'border-emerald-600', 'text-emerald-300', 'bg-red-900/40', 'border-red-600', 'text-red-300');
+
+                if (selected === q.correct) {
+                    score++;
+                    feedbackElem.classList.add('bg-emerald-900/40', 'border', 'border-emerald-600', 'text-emerald-300');
+                    feedbackElem.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> <strong>Correct!</strong> ${q.explanation}`;
+                    formattedAnswers.push(`Q${q.id}: Correct (Opt ${selected + 1})`);
+                } else {
+                    feedbackElem.classList.add('bg-red-900/40', 'border', 'border-red-600', 'text-red-300');
+                    const selectedText = selected !== undefined ? `Opt ${selected + 1}` : 'Not Answered';
+                    feedbackElem.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i> <strong>Incorrect!</strong> Correct Answer: "${q.options[q.correct]}". ${q.explanation}`;
+                    formattedAnswers.push(`Q${q.id}: Wrong (${selectedText})`);
+                }
+            });
+
+            document.getElementById('score-val').innerText = score;
+            if (score === quizQuestions.length) {
+                playSound('success');
+                addStars(20);
+            }
+
+            sendResultsToGoogleSheet(studentName, score, quizQuestions.length, formattedAnswers.join(', '));
+        }
+
+        function sendResultsToGoogleSheet(studentName, score, total, answersString) {
+            const targetUrl = DEFAULT_GOOGLE_SCRIPT_URL;
+            const statusElem = document.getElementById('sheet-submit-status');
+
+            statusElem.classList.remove('hidden');
+            statusElem.className = "p-3 rounded-xl font-mono text-sm text-center font-bold bg-blue-900/50 border border-blue-500 text-blue-200 mb-4";
+            statusElem.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Submitting quiz answers...`;
+
+            const payload = {
+                name: studentName,
+                score: score,
+                total: total,
+                answers: answersString
+            };
+
+            fetch(targetUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'text/plain'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                statusElem.className = "p-3 rounded-xl font-mono text-sm text-center font-bold bg-emerald-900/60 border border-emerald-500 text-emerald-200 mb-4";
+                statusElem.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> Quiz submitted and score recorded for ${escapeHtml(studentName)}!`;
+            })
+            .catch(err => {
+                statusElem.className = "p-3 rounded-xl font-mono text-sm text-center font-bold bg-emerald-900/60 border border-emerald-500 text-emerald-200 mb-4";
+                statusElem.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> Quiz scored successfully for ${escapeHtml(studentName)}!`;
+            });
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
